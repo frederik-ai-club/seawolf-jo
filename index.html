@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1520">
+<!-- Zum Home-Bildschirm: startet wie eine App ohne Browserleisten (iPhone-Safari kann für Webseiten kein Vollbild) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seawolf X">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>Seawolf X</title>
+<!-- Vorschau, wenn der Link verschickt wird (WhatsApp, Nachrichten): Bild ohne Google-Kacheln, volle Adresse nötig -->
+<meta name="description" content="Freie Fahrt mit der Seawolf X, am Handy und am Mac.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seawolf X">
+<meta property="og:description" content="Freie Fahrt mit der Seawolf X, am Handy und am Mac.">
+<meta property="og:image" content="https://frederik-ai-club.github.io/seawolf-jo/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script>   /* vor den Stilen: solange das Programm lädt, steht der Name da; dauert es lange oder scheitert es, sagt die Seite das und bietet einen Knopf an */
+  function warteHilfe(satz, nurSatz) { var w = document.getElementById('warte'); if (w) w.innerHTML = '<p>' + satz + '</p>' + (nurSatz ? '' : '<button type="button" onclick="location.reload()">NOCHMAL VERSUCHEN</button>'); }
+  var warteUhr = setTimeout(function () { warteHilfe('Das Netz ist gerade langsam, das Spiel lädt noch.', true); warteUhr = setTimeout(function () { warteHilfe('Das Netz ist sehr langsam.'); }, 50000); }, 20000);      /* der Knopf bricht den Download ab, darum erst spät */
+</script>
+<link href="./schriften/schriften.css" rel="stylesheet">   <!-- lokal, nicht mehr von Google (Datenschutz, ohne Netz) -->
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1520; overflow: hidden; }
+  * { touch-action: pan-x pan-y; }   /* kein Seitenzoom mit zwei Fingern oder Doppeltipp (iPhone); Listen wischen weiter, genauere Angaben gehen vor */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+  #view, #credits, #start, #seekarte { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* Daumen am Fahrstick: keine Lupe, keine Textauswahl. Postkarte und Logbuch bleiben sicherbar */
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #credits { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); font: 10px/1.3 system-ui, sans-serif; color: rgba(255,255,255,0.85);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6); max-width: 70vw; pointer-events: auto; }
+  #credits img { height: 12px; vertical-align: middle; }
+  @media (orientation: portrait) { #credits { right: 8px; max-width: none; font-size: 9px; bottom: max(6px, calc(env(safe-area-inset-bottom) - 8px)); } #credits img { height: 11px; } }   /* sonst drei Zeilen, die in die Knopfbeschriftung laufen */
+  #credits a { color: inherit; }
+  #warte { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 0 28px; text-align: center; font: italic 400 26px/1.3 "Bodoni Moda", Didot, serif; color: #e4d4ae; }
+  #warte p { margin: 0; } #warte button { margin-top: 14px; font: 500 11px/1 ui-monospace, monospace; letter-spacing: 0.22em; color: inherit; background: none; border: 1px solid; padding: 15px 18px; cursor: pointer; }
+  /* Finale: Name in feiner Didone, Champagner, ohne Kitsch */
+  #titel { position: fixed; left: 0; right: 0; top: 7vh; text-align: center; pointer-events: none; opacity: 0;
+    transform: translateY(6px); transition: opacity 1.6s cubic-bezier(0.23, 1, 0.32, 1), transform 1.6s cubic-bezier(0.23, 1, 0.32, 1); }
+  #titel.an { opacity: 1; transform: none; }
+  #titel .gruss { margin-top: 0.55em; font: italic 400 clamp(15px, 2.6vw, 21px)/1.2 "Bodoni Moda", Didot, serif; color: #e4d4ae; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+  #blende { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1s cubic-bezier(0.77, 0, 0.175, 1); }
+  #blende.zu { opacity: 1; }
+  #blende.schnell { transition-duration: 0.28s; }
+  #ort { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: 13vh; font: italic 400 clamp(20px, 4vw, 30px)/1.1 "Bodoni Moda", Didot, serif;
+    color: #f4ead2; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); pointer-events: none; opacity: 0; transform: translateY(4px);
+    transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1), transform 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  #ort.an { opacity: 1; transform: none; }
+  #titel .zeile { font: 500 clamp(9px, 1.6vw, 12px)/1 "Azeret Mono", ui-monospace, monospace; letter-spacing: 0.32em; color: #e4d4ae; opacity: 0.85; }
+  #titel .name { margin-top: 0.35em; font: italic 400 clamp(40px, 9vw, 76px)/1.05 "Bodoni Moda", Didot, serif; color: #f1e6c8;
+    text-shadow: 0 0 18px rgba(255, 214, 150, 0.35), 0 2px 8px rgba(0, 0, 0, 0.6); }
+</style>
+<script>   /* Zwischenspeicher hat noch die alte Seite, deren Programm es online nicht mehr gibt: einmal frisch laden statt dunkel zu bleiben */
+  addEventListener('error', function (e) {
+    var t = e.target, sag = function (satz) { clearTimeout(warteUhr); warteHilfe(satz); };
+    if (e.message && document.getElementById('warte')) { sag('Das Spiel ist nicht angelaufen.'); return; }
+    if (!t || t.tagName !== 'SCRIPT') return;
+    if (t.type !== 'module' || /[?&]frisch=/.test(location.search)) { sag('Das Spiel ließ sich nicht laden.'); return; }
+    var u = new URL(location.href); u.searchParams.set('frisch', Date.now());      /* erst fragen, ob das Netz da ist: sonst landet man auf der Fehlerseite des Browsers */
+    fetch(u.href, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; location.replace(u.href); }).catch(function () { sag('Das Spiel ließ sich nicht laden.'); });
+  }, true);
+</script>
+  <script type="module" crossorigin src="./assets/index-DFyq0bcu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C0mZnHvA.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="warte">Seawolf X</div>
+<div id="credits"></div>
+<div id="ort" aria-hidden="true"></div>
+<div id="blende"></div>
+<div id="titel" aria-hidden="true"><div class="zeile">9. NOVEMBER 2026</div><div class="name">Käpt’n Jo</div><div class="gruss">Alles Gute zum Geburtstag</div><div class="zusatz"></div></div>
+<script>document.addEventListener('gesturestart', (e) => e.preventDefault());</script>   <!-- Safari: Zwei-Finger-Zoom der ganzen Seite -->
+</body>
+</html>
